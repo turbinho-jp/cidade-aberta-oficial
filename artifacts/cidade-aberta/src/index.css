@@ -202,3 +202,18 @@
 .leaflet-container {
   z-index: 10;
 }
+
+/* Radar de Abandono: anel vermelho pulsante para demandas abertas há mais de 30 dias. */
+@keyframes abandon-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+.abandon-pulse {
+  animation: abandon-pulse 1.6s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .abandon-pulse {
+    animation: none;
+  }
+}

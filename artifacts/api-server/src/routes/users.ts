@@ -5,6 +5,7 @@ import { optionalAuth, requireAuth } from "../lib/auth";
 import { startOfCurrentMonth } from "../lib/gamification";
 import { visibleTo } from "../lib/visibility";
 import { publicName } from "../lib/public-name";
+import { publicCoordinates } from "../lib/location-privacy";
 import { avatarUrlFor, avatarUrlOf, avatarVersionSql } from "../lib/avatar";
 import { parseId, parseQuery, sendValidationError, paginationFields, optional, int, oneOf } from "../lib/validate";
 
@@ -60,7 +61,7 @@ router.get("/users/:id/profile", optionalAuth, async (req, res) => {
         id: d.id, title: d.title, status: d.status, priority: d.priority,
         categoryId: d.categoryId, category: catMap[d.categoryId],
         neighborhoodId: d.neighborhoodId, neighborhood: nbrMap[d.neighborhoodId],
-        address: d.address, lat: d.lat, lng: d.lng,
+        address: d.address, ...publicCoordinates(d, viewer),
         confirmationsCount: d.confirmationsCount, commentsCount: d.commentsCount,
         isConfirmedByMe: false, authorId: d.authorId, authorName: shownName,
         publicResponse: d.publicResponse, isApproved: d.isApproved,

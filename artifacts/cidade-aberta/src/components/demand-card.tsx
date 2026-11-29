@@ -4,6 +4,7 @@ import { ptBR } from "date-fns/locale";
 import { MessageSquare, ThumbsUp, MapPin } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { StatusBadge, isPendingModeration } from "./status-badge";
+import { AbandonmentBadge } from "./abandonment-badge";
 import { CategoryIcon } from "./category-icon";
 import type { Demand } from "@workspace/api-client-react";
 import { coverUrl } from "@/lib/attachments";
@@ -24,7 +25,10 @@ export function DemandCard({ demand }: { demand: Demand }) {
         )}
         <CardHeader className="p-4 pb-2 space-y-2">
           <div className="flex justify-between items-start gap-2">
-            <StatusBadge status={demand.status} pending={pending} />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge status={demand.status} pending={pending} />
+              <AbandonmentBadge demand={demand} />
+            </div>
             <span className="text-xs text-muted-foreground whitespace-nowrap">
               {formatDistanceToNow(new Date(demand.createdAt), { addSuffix: true, locale: ptBR })}
             </span>

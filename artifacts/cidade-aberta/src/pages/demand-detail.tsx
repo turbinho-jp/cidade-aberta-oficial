@@ -18,6 +18,8 @@ import { StatusBadge, isPendingModeration } from "@/components/status-badge";
 import { CategoryIcon } from "@/components/category-icon";
 import { ShareDemand } from "@/components/share-demand";
 import { SlaNotice } from "@/components/sla-notice";
+import { CommunityQuorum } from "@/components/community-quorum";
+import { openDossier } from "@/lib/dossier";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -123,6 +125,18 @@ export default function DemandDetail() {
       unvalidateMutation.mutate({ id: demandId }, { onSuccess: done, onError: fail });
     } else {
       validateMutation.mutate({ id: demandId }, { onSuccess: done, onError: fail });
+    }
+  };
+
+  // Dossiê de cobrança (liberado pelo quórum). Usa a linha do tempo pública já carregada.
+  const handleGenerateDossier = () => {
+    if (!demand) return;
+    if (!openDossier(demand, timeline ?? demand.timeline ?? [])) {
+      toast({
+        title: "Pop-up bloqueado",
+        description: "Permita pop-ups para este site e clique de novo para gerar o dossiê.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -358,7 +372,16 @@ export default function DemandDetail() {
                   <ThumbsUp className="w-8 h-8 text-primary" />
                 </div>
                 <h3 className="text-4xl font-bold tracking-tight text-foreground mb-1">{demand.confirmationsCount}</h3>
-                <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider mb-6">Pessoas apoiam isso</p>
+                <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider mb-4">Pessoas apoiam isso</p>
+
+                {!isPendingModeration(demand) && (
+                  <CommunityQuorum
+                    className="mb-6"
+                    confirmationsCount={demand.confirmationsCount}
+                    status={demand.status}
+                    onGenerateDossier={handleGenerateDossier}
+                  />
+                )}
                 
                 <Button 
                   size="lg" 

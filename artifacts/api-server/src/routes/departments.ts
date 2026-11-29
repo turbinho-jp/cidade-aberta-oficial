@@ -2,6 +2,8 @@ import { Router } from "express";
 import { db, departmentsTable, demandsTable, categoriesTable, neighborhoodsTable } from "@workspace/db";
 import { eq, desc, inArray } from "drizzle-orm";
 import { parseId, sendValidationError } from "../lib/validate";
+import { optionalAuth } from "../lib/auth";
+import { publicCoordinates } from "../lib/location-privacy";
 
 import { demandAuthorName } from "../lib/public-name";
 const router = Router();
@@ -20,7 +22,7 @@ router.get("/departments", async (req, res) => {
   }
 });
 
-router.get("/departments/:id/stats", async (req, res) => {
+router.get("/departments/:id/stats", optionalAuth, async (req, res) => {
   try {
     const id = parseId(req.params.id);
     if (id === null) return sendValidationError(res, { id: "id inválido" });
@@ -50,7 +52,7 @@ router.get("/departments/:id/stats", async (req, res) => {
         id: d.id, title: d.title, status: d.status, priority: d.priority,
         categoryId: d.categoryId, category: catMap[d.categoryId],
         neighborhoodId: d.neighborhoodId, neighborhood: nbrMap[d.neighborhoodId],
-        address: d.address, lat: d.lat, lng: d.lng,
+        address: d.address, ...publicCoordinates(d, (req as any).currentUser),
         confirmationsCount: d.confirmationsCount, commentsCount: d.commentsCount,
         authorId: d.isAnonymous ? 0 : d.authorId, authorName: demandAuthorName(d), isAnonymous: d.isAnonymous, publicResponse: d.publicResponse,
         createdAt: d.createdAt.toISOString(), updatedAt: d.updatedAt.toISOString(),

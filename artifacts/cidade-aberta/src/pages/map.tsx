@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StatusBadge, isPendingModeration } from "@/components/status-badge";
+import { AbandonmentBadge } from "@/components/abandonment-badge";
 import { CategoryIcon } from "@/components/category-icon";
 import {
   Search,
@@ -457,6 +458,7 @@ export default function MapPage() {
                           {formatDistanceToNow(new Date(demand.createdAt), { locale: ptBR, addSuffix: true })}
                         </span>
                       </div>
+                      <AbandonmentBadge demand={demand} className="w-fit" />
                       <Link
                         href={`/demandas/${demand.id}`}
                         className="font-semibold text-primary hover:underline text-sm leading-tight"

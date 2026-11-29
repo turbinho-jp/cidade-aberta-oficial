@@ -13,6 +13,7 @@ import { syncNeighborhoodCounters, syncDepartmentCounters, type Tx } from "../li
 import { loadAttachmentMeta, type AttachmentMeta } from "./attachments";
 import { serviceAreaLat, serviceAreaLng } from "../lib/geo";
 import { canTransition } from "../lib/demand-status";
+import { publicCoordinates } from "../lib/location-privacy";
 import {
   parseBody, parseQuery, parseId, sendValidationError, paginationFields, escapeLike,
   text, int, oneOf, optional, nullable, httpUrl, bool,
@@ -37,6 +38,8 @@ async function creditPublication(tx: Tx, d: { id: number; neighborhoodId: number
 function formatDemand(d: any, category?: any, neighborhood?: any, department?: any, isConfirmedByMe = false, attachments: AttachmentMeta[] = [], viewer?: Viewer) {
   // Demanda anônima: o público nunca recebe o id do autor (daria para abrir o perfil dele). Só o próprio autor e a gestão.
   const showAuthorId = !d.isAnonymous || (!!viewer && (viewer.id === d.authorId || isStaff(viewer)));
+  // Demanda anônima: o público recebe o ponto deslocado (~120 m); só a equipe vê o real (lib/location-privacy.ts).
+  const { lat, lng } = publicCoordinates(d, viewer);
   return {
     id: d.id,
     title: d.title,
@@ -50,8 +53,8 @@ function formatDemand(d: any, category?: any, neighborhood?: any, department?: a
     departmentId: d.departmentId,
     department: department ? { id: department.id, name: department.name, description: department.description } : undefined,
     address: d.address,
-    lat: d.lat,
-    lng: d.lng,
+    lat,
+    lng,
     photoUrl: d.photoUrl,
     attachments,
     confirmationsCount: d.confirmationsCount,

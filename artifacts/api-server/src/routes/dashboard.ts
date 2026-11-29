@@ -3,6 +3,8 @@ import { db, demandsTable, usersTable, activityLogTable, categoriesTable, neighb
 import { sql, desc, eq, or, isNull, and, gte, lt } from "drizzle-orm";
 import { parseQuery, sendValidationError, paginationFields, int, optional, type Field } from "../lib/validate";
 import { publicName, demandAuthorName } from "../lib/public-name";
+import { publicCoordinates } from "../lib/location-privacy";
+import { optionalAuth } from "../lib/auth";
 
 const router = Router();
 
@@ -137,15 +139,16 @@ router.get("/dashboard/recent-activity", async (req, res) => {
   }
 });
 
-router.get("/dashboard/top-demands", async (req, res) => {
+router.get("/dashboard/top-demands", optionalAuth, async (req, res) => {
   try {
     const demands = await db.select().from(demandsTable)
       .where(eq(demandsTable.isApproved, true))
       .orderBy(desc(demandsTable.confirmationsCount)).limit(10);
+    const viewer = (req as any).currentUser;
     res.json(demands.map(d => ({
       id: d.id, title: d.title, description: d.description, status: d.status, priority: d.priority,
       categoryId: d.categoryId, neighborhoodId: d.neighborhoodId,
-      address: d.address, lat: d.lat, lng: d.lng, photoUrl: d.photoUrl,
+      address: d.address, ...publicCoordinates(d, viewer), photoUrl: d.photoUrl,
       confirmationsCount: d.confirmationsCount, commentsCount: d.commentsCount,
       isConfirmedByMe: false, authorId: d.isAnonymous ? 0 : d.authorId, authorName: demandAuthorName(d), isAnonymous: d.isAnonymous,
       publicResponse: d.publicResponse, createdAt: d.createdAt.toISOString(), updatedAt: d.updatedAt.toISOString(),
