@@ -75,8 +75,9 @@ export default function Announcements() {
             items.map((item) => (
               <Card key={item.id} className="overflow-hidden flex flex-col">
                 {item.imageUrl && (
-                  <div className="h-48 w-full overflow-hidden bg-muted">
-                    <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
+                    {/* 4:3 e ancorada no topo: fotos verticais ou quadradas não cortam mais a cabeça das pessoas. */}
+                    <img src={item.imageUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover object-top" />
                   </div>
                 )}
                 <CardHeader className="pb-2">

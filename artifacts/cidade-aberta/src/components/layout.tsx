@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { LevelBadge } from "@/components/level-badge";
 import { EmailVerificationBanner } from "@/components/email-verification-banner";
+import { InstallAppButton, InstallAppPrompts } from "@/components/install-app";
 
 type TopAnnouncement = {
   id: number;
@@ -89,6 +90,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="hidden md:flex items-center gap-3">
+            <InstallAppButton />
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <Link href="/demandas/nova">
@@ -143,12 +145,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
             )}
           </div>
 
-          <button 
-            className="md:hidden p-2 text-foreground"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X /> : <Menu />}
-          </button>
+          <div className="md:hidden flex items-center gap-1">
+            <InstallAppButton />
+            <button 
+              className="p-2 text-foreground"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Abrir menu"
+            >
+              {isMobileMenuOpen ? <X /> : <Menu />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -273,6 +279,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col relative">
         {children}
       </main>
+
+      <InstallAppPrompts />
 
       {/* Footer */}
       <footer className="border-t bg-muted/40 py-8 mt-auto">
